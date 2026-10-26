@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.2 (2026-10-26)
+
+### `LOG_LEVEL` at Warning or above silences ASP.NET Core HTTP logging
+
+The `Microsoft`, `Microsoft.AspNetCore` and HTTP logging overrides were fixed levels, so at
+`LOG_LEVEL` Warning, Error or Fatal every request still logged its request and response bodies at
+Information, along with Microsoft's startup lines. Each override is now raised to `LOG_LEVEL` when
+that is higher: `LOG_LEVEL=Fatal` is now as close to silent as 1.0.29 said, and `Error` also drops
+the `Microsoft.AspNetCore` warnings. Below Warning nothing changes.
+
 ## 1.1.1 (2026-09-16)
 
 ### Cron status and run history in Redis

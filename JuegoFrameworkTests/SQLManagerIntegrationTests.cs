@@ -3,6 +3,7 @@ using dotenv.net;
 
 namespace JuegoFrameworkTests;
 
+[Collection(GlobalLoggerCollection.NAME)]
 public class SQLManagerIntegrationTests : IAsyncLifetime
 {
     public SQLManagerIntegrationTests()

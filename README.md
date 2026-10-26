@@ -243,8 +243,12 @@ finishes.
 `LOG_LEVEL` sets Serilog's minimum level: `Verbose`, `Debug`, `Information`, `Warning`, `Error` or
 `Fatal`, in any case. Unset means `Debug`, the level every release so far has logged at. A value
 that is not one of those also means `Debug`, and a warning naming it is the first line logged, so a
-typo cannot leave production at Debug unnoticed. `Warning` is the usual production choice: it
-silences the per-query and per-request Information lines.
+typo cannot leave production at Debug unnoticed. `Microsoft.*` sources log at Information,
+`Microsoft.AspNetCore.*` at Warning and ASP.NET Core HTTP logging at Information, or each at
+`LOG_LEVEL` when it is higher. `Warning` is the usual production choice. It silences every
+Information line: the per-query and per-request lines, the request and response bodies that HTTP
+logging writes, and the startup and cron lifecycle lines. The template's `ApiLoggingMiddleware` is
+not logging: it stores every request and response in the `api_log` table at any `LOG_LEVEL`.
 
 ## Releasing
 

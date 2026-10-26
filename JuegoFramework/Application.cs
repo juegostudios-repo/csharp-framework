@@ -13,9 +13,9 @@ public static class Application
     public static void InitLogger()
     {
         // LOG_LEVEL picks Serilog's minimum level (Verbose, Debug, Information, Warning, Error,
-        // Fatal), case-insensitively. Unset or unrecognised means Debug, as before; an
-        // unrecognised value is reported once the logger exists, so a typo cannot silently leave
-        // production at Debug.
+        // Fatal), case-insensitively, and the Microsoft overrides never log below it. Unset or
+        // unrecognised means Debug, as before; an unrecognised value is reported once the logger
+        // exists, so a typo cannot silently leave production at Debug.
         var levelSetting = Environment.GetEnvironmentVariable("LOG_LEVEL");
         var levelRecognised = Enum.TryParse<Serilog.Events.LogEventLevel>(levelSetting, ignoreCase: true, out var minLevel);
 
@@ -26,9 +26,9 @@ public static class Application
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Is(minLevel)
-            .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Information)
-            .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning)
-            .MinimumLevel.Override("Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware", Serilog.Events.LogEventLevel.Information)
+            .MinimumLevel.Override("Microsoft", AtLeastMinLevel(Serilog.Events.LogEventLevel.Information, minLevel))
+            .MinimumLevel.Override("Microsoft.AspNetCore", AtLeastMinLevel(Serilog.Events.LogEventLevel.Warning, minLevel))
+            .MinimumLevel.Override("Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware", AtLeastMinLevel(Serilog.Events.LogEventLevel.Information, minLevel))
             .Enrich.FromLogContext()
             .Enrich.With<RequestIdEnricher>()
             .Enrich.With<CronNameEnricher>()
@@ -307,4 +307,7 @@ public static class Application
 
         return app;
     }
+
+    private static Serilog.Events.LogEventLevel AtLeastMinLevel(Serilog.Events.LogEventLevel level, Serilog.Events.LogEventLevel minLevel) =>
+        level > minLevel ? level : minLevel;
 }
