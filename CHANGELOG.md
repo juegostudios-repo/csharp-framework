@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.3 (2026-12-15)
+
+### Cron wakes were lost when a process's first Redis calls arrived together
+
+`Redis.Redis2` opened its connection without a lock, so callers that reached it at the same moment
+each opened one and all but the last were dropped. Since 1.1.1 every cron loop writes its status to
+Redis as its first step, so a CRON process with a plain job ahead of a fan out job did exactly that
+at boot: the wake subscription could land on a dropped connection and vanish, with no error, once
+the garbage collector ran. Every wake was then ignored, so work that arrived while a fan out job
+slept waited for the job's next tick, up to its `Interval`. The connection is now opened once under
+a lock. A process that touched Redis before starting its crons, as
+`USE_WEBSOCKET_SYSTEM=SERVER_CLUSTER` does, was not affected. A workaround that reads
+`Redis.Redis2` before `Application.InitCron()` can be removed.
+
 ## 1.1.2 (2026-10-26)
 
 ### `LOG_LEVEL` at Warning or above silences ASP.NET Core HTTP logging
